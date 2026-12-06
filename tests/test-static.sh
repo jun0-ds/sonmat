@@ -58,6 +58,17 @@ for path in Path('codex/agents').glob('sonmat_*.toml'):
 if len(Path('discipline/hints.md').read_text()) > 8000:
     fail('discipline/hints.md exceeds 8000 characters')
 
+ref_pattern = re.compile(r'`(references/[^`\s]+\.md)`')
+for skill_md in sorted(Path('skills').glob('*/SKILL.md')):
+    skill_dir = skill_md.parent
+    content = skill_md.read_text()
+    for ref in ref_pattern.findall(content):
+        if not (skill_dir / ref).is_file():
+            fail(f'{skill_md}: missing reference {ref}')
+    for ref_file in sorted((skill_dir / 'references').glob('*.md')) if (skill_dir / 'references').is_dir() else []:
+        if f'references/{ref_file.name}' not in content:
+            fail(f'{ref_file}: not referenced from {skill_md}')
+
 pattern = re.compile(r'`((?:skills|agents|discipline|docs|templates|hooks|tests|scripts|codex|\.github)/[^`\s]+)`')
 for root in ('skills', 'agents', 'discipline', 'codex'):
     for path in sorted(Path(root).rglob('*')):

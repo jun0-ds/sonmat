@@ -83,7 +83,7 @@ witness의 비교자 규율은 프롬프트 수준에 있고, 실행 중에 강�
 
 ## 그 밖에 남은 일
 
-- `loop.yaml` 템플릿 파일: 지금은 `skills/autoloop/SKILL.md` §3 루프 정의 템플릿 (Loop Definition Templates) 안의 문서 예시로만 있다. `templates/` 같은 곳에 따로 된 템플릿 파일은 없다. 지금은 사용자가 문서의 예시를 복사해 쓴다.
+- `loop.yaml` 템플릿 파일: 지금은 `skills/autoloop/SKILL.md` §3 루프 정의 템플릿 (Loop Definition Templates)이 가리키는 `skills/autoloop/references/loop-templates.md`의 문서 예시로만 있다. `templates/` 같은 곳에 따로 된 템플릿 파일은 없다. 지금은 사용자가 문서의 예시를 복사해 쓴다.
 - dev.to와 velog 글: `docs/posts/2026-04-15-witness-v0.9.md`가 한국어로 있다. dev.to용 영어판과 velog용 최종 손질은 브랜딩 트랙으로 미뤘다(`~/.claude/memory/domain/branding_plan.md` 참고).
 - `.claude-plugin/marketplace.json`: 지금은 소스로 `./`를 가리킨다. 나중에 마켓플레이스 구조가 바뀌면(예를 들어 sonmat을 다른 플러그인과 분리하면) 이 필드를 다시 본다.
 
