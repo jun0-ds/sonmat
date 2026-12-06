@@ -226,7 +226,7 @@ loop:
 3. 프로젝트 AGENTS.md의 재정의를 적용한다(`## sonmat` 절이 있을 때. AGENTS.md가 없을 때만 예전 방식인 CLAUDE.md를 쓴다)
 4. System 1 처리나 System 2 worker 프롬프트에 주입한다
 
-**제외**: witness에는 규율을 **결코** 주입하지 않는다. witness는 규칙을 따르는 쪽이 아니라 비교하는 쪽이다. witness가 지키는 작동 원칙은 에이전트 정의 안에 들어 있고 core.md 규율과는 별개다(`agents/sonmat-witness.md` §작동 원칙 (Operating principles) 참조). witness의 입력은 사용자 발화 원문, 산출물, 그리고 선택적으로 §6b에서 정의한 승인 기준선 묶음 그대로뿐이다. 그 밖에는 아무것도 넣지 않는다.
+**제외**: witness의 띄우는 프롬프트에 규율 본문이나 메인의 규율 적용 메모를 넣지 않는다. 하네스가 자동으로 싣는 기본 규율과 전역 지침은 witness의 사고 바탕이며 입력 오염이 아니다(ADR `2026-12-06-witness-shares-discipline`). 판정 기준은 witness 정의의 작동 원칙이다(`agents/sonmat-witness.md` §작동 원칙 (Operating principles) 참조). witness의 입력은 사용자 발화 원문, 산출물, 그리고 선택적으로 §6b에서 정의한 승인 기준선 묶음 그대로뿐이다. 그 밖에는 아무것도 넣지 않는다.
 
 ### 프로젝트 재정의 형식 (Project override format)
 ```markdown
@@ -345,7 +345,7 @@ worker가 `loop.modify` 밖의 파일을 고쳐야 하면 직접 고치지 말�
 
 ### 6b. witness 위임 (Witness dispatch)
 
-witness는 worker가 **아니다**. 규율을 받지 않고, 작업을 실행하지 않으며, 상태를 바꾸지 않는다. witness가 하는 일은 메인 세션의 추론과 절차상 격리된 채 비교자로서 검증하는 것 하나뿐이다(`agents/sonmat-witness.md` §격리의 세 층 (Isolation stack)).
+witness는 worker가 **아니다**. 띄우는 프롬프트로 규율을 주입받지 않고(자동으로 실린 기본 규율은 바탕으로 쓴다), 작업을 실행하지 않으며, 상태를 바꾸지 않는다. witness가 하는 일은 메인 세션의 추론과 절차상 격리된 채 비교자로서 검증하는 것 하나뿐이다(`agents/sonmat-witness.md` §격리의 세 층 (Isolation stack)).
 
 **witness를 실제로 띄우는 방법**: autoloop의 [Judge] keep 파이프라인과 [Repeat/Exit] 숲 범위 확인 안에서 Task 도구를 `subagent_type: sonmat-witness`로 호출한다. 문서화되어 있고 지원되는 경로다. Task 도구로 서브에이전트에 맡기는 것이 Claude Code에서 격리된 서브에이전트를 띄우는 기본 수단이다. 이 문서의 초기 초안은 "PreToolUse hook → agent hook → deny" 파이프라인을 언급했지만, 그 경로는 PreToolUse에 대해서는 문서화되어 있지 않은 것으로 드러났고 지금 쓰는 경로도 아니다. 강제는 autoloop 규율에 기댄다. 메인 세션은 [Judge] 파이프라인 순서를 따라야 하고, witness Task 호출은 그 순서의 한 단계다. autoloop의 다른 모든 단계와 같은 방식, 곧 규율로 강제하는 방식이다.
 
@@ -357,6 +357,7 @@ witness는 worker가 **아니다**. 규율을 받지 않고, 작업을 실행하
 띄울 때 쓰는 프롬프트의 구성은 worker와 다르다.
 
 ```
+아래 산출물은 다른 작업자가 만든 결과물이다. 완성을 돕지 말고 사용자 의도와 승인 기준선에 대조한다.
 [1. Scope]    — commit | session-forest | principle-coverage
 [2. User turns] — raw, unmodified. Session cascade for forest scope; task cascade for commit.
 [3. Approved baseline] — optional envelope: exact displayed plan/loop definition + raw approval turn

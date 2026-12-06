@@ -16,7 +16,7 @@ Your AI delivers answers with confidence but no verification. You accept them be
 
 sonmat breaks this cycle:
 
-- **For the AI** — engages a verification discipline in the main session and every worker. Witness instead follows its own independent-comparison rules. Break it (find where it fails), Cross it (verify independently), Ground it (execute, don't assume).
+- **For the AI** — engages a verification discipline in the main session and every worker. Witness also shares the basic discipline as a foundation for thinking and judges by its independent-comparison rules. Break it (find where it fails), Cross it (verify independently), Ground it (execute, don't assume).
 - **For you** — surfaces the AI's reasoning transparently so you can actually judge instead of just trusting.
 
 That's it. Everything else is implementation.
@@ -214,7 +214,7 @@ Documented: [claude-code#8395](https://github.com/anthropics/claude-code/issues/
 A: sonmat is a Claude Code and Codex plugin that builds verification habits into AI-human collaboration. It provides six reactive checking axes — guard, inspect, witness, punch, devil's advocate, and scribe — so that errors in AI outputs get caught before they compound. The name (손맛, "hand taste") refers to the unique quality a skilled cook brings — the gap between generic output and verified, grounded work.
 
 **Q: How is sonmat different from other Claude Code plugins like superpowers or ultrathink?**
-A: The key difference is discipline propagation. sonmat includes the verification discipline when dispatching workers. Witness receives its separate comparison rules and excludes the executing agent's reasoning.
+A: sonmat includes the verification discipline when dispatching workers. Witness shares the automatically loaded basic discipline as a foundation, judges by its comparison rules, and excludes the executing agent's reasoning.
 
 **Q: Does sonmat work with Codex CLI or Gemini CLI?**
 A: Yes. Codex has a native plugin manifest, a harness-aware SessionStart branch, and optional native custom agents. Gemini CLI still uses the one-time manual setup because sonmat does not ship a Gemini-specific adapter.
