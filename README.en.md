@@ -184,7 +184,7 @@ sonmat/
 ├── discipline/      # core.md (verification) + hints.md (domain traps) + spec.md · codex-full-access.md (on demand)
 ├── agents/          # Claude Code worker, witness, and scribe definitions
 ├── codex/agents/    # Codex-native custom-agent definitions
-├── scripts/         # explicit Codex agent installer
+├── scripts/         # explicit Codex agent installer, user-turn extractor for witness
 └── hooks/           # harness-aware session start adapter
 ```
 

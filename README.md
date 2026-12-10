@@ -197,7 +197,7 @@ sonmat/
 ├── discipline/      # core.md (verification) + hints.md (domain traps) + spec.md · codex-full-access.md (on demand)
 ├── agents/          # Claude Code worker, witness, and scribe definitions
 ├── codex/agents/    # Codex-native custom-agent definitions
-├── scripts/         # explicit Codex agent installer
+├── scripts/         # explicit Codex agent installer, user-turn extractor for witness
 └── hooks/           # harness-aware session start adapter
 ```
 
@@ -205,7 +205,7 @@ sonmat/
 - `discipline/`: 검증 규칙 `core.md`와 분야별 함정 `hints.md`. 명세 작업용 `spec.md`와 Codex 전체 접근 권한용 `codex-full-access.md`는 해당할 때만 읽는다
 - `agents/`: Claude Code용 worker, witness, scribe 정의
 - `codex/agents/`: Codex 네이티브 에이전트 정의
-- `scripts/`: Codex 에이전트를 명시적으로 설치하는 스크립트
+- `scripts/`: Codex 에이전트를 명시적으로 설치하는 스크립트와, witness에 넘길 사용자 발화 원문을 하네스 transcript에서 뽑는 스크립트
 - `hooks/`: 하네스를 구분해 동작하는 세션 시작 어댑터
 
 ## 다른 플러그인을 쓰다 왔다면

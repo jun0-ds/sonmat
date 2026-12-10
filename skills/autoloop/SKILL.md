@@ -12,6 +12,7 @@ user-invocable: true
 
 - **witness 판정은 메인이 뒤집지 않는다.** "메인 세션이 스스로 판단해서 witness 판정을 뒤집는 일은 없다. witness가 틀렸다고 보면 사용자에게 에스컬레이션하고, 결코 자동으로 우회하지 않는다."(§6b)
 - **witness 띄우는 프롬프트에 다른 자료를 넣지 않는다.** "witness의 입력은 사용자 발화 원문, 산출물, 그리고 선택적으로 §6b에서 정의한 승인 기준선 묶음 그대로뿐이다. 그 밖에는 아무것도 넣지 않는다."(§4)
+- **witness에 넣는 사용자 발화는 transcript에서 뽑는다.** "사용자 발화 원문은 메인 기억으로 모으지 않고 `scripts/user-turns.py` 출력을 그대로 넣는다. 스크립트가 실패하면 메인 기억으로 몰래 대신하지 않고 사용자에게 알린다."(§6b)
 - **커밋마다 witness를 띄울지는 `loop.yaml`의 구조적 결정이다.** "커밋마다 witness를 띄울지는 `loop.yaml`에 정한 구조적 결정이다(`witness.commit: required | optional | skip`). 메인 세션이 실행 중에 판단할 일이 결코 아니다."(§2 [Judge])
 - **자기 검토만을 관문으로 삼지 않는다.** "루프가 자기 검토 *하나만* 관문으로 삼는다면 설계가 망가진 것이다."(§2 [Judge])
 - **승인된 정의의 계약 필드를 바꾸려면 재승인을 받는다.** "새 근거 때문에 승인된 목표, `loop.modify`, `loop.constraints`, `loop.judge`가 바뀌거나 기준선이 명시적으로 없앤 동작을 되살려야 한다면, 현재 기준선과 수정안을 보여 주고 다시 승인받은 뒤에 수정안을 실행한다."(§1)
@@ -187,7 +188,7 @@ autoloop는 서로 다른 두 종류의 서브에이전트를 띄운다. 목적,
 | 서브에이전트 | 목적 | 입력 | 띄우는 때 |
 |---|---|---|---|
 | **sonmat-worker** | System 1로 감당하기 어려운 깊은 분석이나 구현 단계를 실행한다 | 규율을 주입한 프롬프트 + 루프 맥락 + 작업 지시 | [Execute] 중 L2/L3 에스컬레이션, 또는 [Plan] 브레인스토밍 |
-| **sonmat-witness** | 격리된 컨텍스트에서 산출물이 의도·기준선과 맞는지 검증한다 | 사용자 발화 원문을 차례대로 모은 것 + (선택) 승인 기준선 묶음 + 산출물(git diff / 파일) — **규율 주입도, 메인 세션의 추론 과정도 넣지 않는다** | [Judge] keep 파이프라인(commit gate) + [Repeat/Exit](session forest) |
+| **sonmat-witness** | 격리된 컨텍스트에서 산출물이 의도·기준선과 맞는지 검증한다 | 사용자 발화 원문을 차례대로 모은 것(`scripts/user-turns.py` 출력) + (선택) 승인 기준선 묶음 + 산출물(git diff / 파일) — **규율 주입도, 메인 세션의 추론 과정도 넣지 않는다** | [Judge] keep 파이프라인(commit gate) + [Repeat/Exit](session forest) |
 
 ### 6a. worker 위임 (Worker dispatch)
 
@@ -203,7 +204,7 @@ witness는 worker가 **아니다**. 띄우는 프롬프트로 규율을 주입�
 
 띄우는 지점은 둘뿐이다. **[Judge] keep 파이프라인**에서 회차마다 commit-gate 범위로 띄우고(`loop.witness.commit`이 결정한다), **[Repeat/Exit]**에서 루프를 끝낼 때 session-forest 범위로 띄운다(`loop.witness.forest`가 결정한다). Task 도구를 `subagent_type: sonmat-witness`로 호출한다.
 
-witness가 받는 것은 사용자 발화 원문, 산출물, 그리고 선택적으로 승인 기준선 묶음 하나다. **절대 넣지 않는 것**의 정본 목록은 `agents/sonmat-witness.md` §witness가 보지 않는 것 (What witness does NOT see)에 있다.
+witness가 받는 것은 사용자 발화 원문, 산출물, 그리고 선택적으로 승인 기준선 묶음 하나다. 사용자 발화 원문은 메인 기억으로 모으지 않고 `scripts/user-turns.py` 출력을 그대로 넣는다. 스크립트가 실패하면 메인 기억으로 몰래 대신하지 않고 사용자에게 알린다. **절대 넣지 않는 것**의 정본 목록은 `agents/sonmat-witness.md` §witness가 보지 않는 것 (What witness does NOT see)에 있다.
 
 띄우는 프롬프트 템플릿, 판정별 루프 분기는 `references/dispatch.md`를 읽는다. witness를 띄우거나 그 판정을 처리할 때 읽는다.
 

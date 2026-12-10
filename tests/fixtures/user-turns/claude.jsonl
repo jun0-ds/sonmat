@@ -1,0 +1,18 @@
+{"type":"queue-operation","operation":"enqueue","sessionId":"s-claude","content":"가짜 큐 내용"}
+{"type":"user","uuid":"u1","sessionId":"s-claude","message":{"role":"user","content":[{"type":"text","text":"<chat-history-summary>\n앞선 대화 요약이라는 가짜 주입물\n</chat-history-summary>"},{"type":"text","text":"가짜 요청 하나: 노란 상자를 고쳐 줘."}]}}
+{"type":"assistant","uuid":"a1","sessionId":"s-claude","message":{"role":"assistant","content":[{"type":"text","text":"어시스턴트의 가짜 답"}]}}
+{"type":"user","uuid":"u2","sessionId":"s-claude","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":"가짜 도구 결과"}]}}
+{"type":"user","uuid":"u3","sessionId":"s-claude","isMeta":true,"message":{"role":"user","content":[{"type":"text","text":"[Image: source: /tmp/fake.png]"}]}}
+{"type":"attachment","uuid":"q1","sessionId":"s-claude","attachment":{"type":"queued_command","commandMode":"prompt","prompt":[{"type":"text","text":"작업 도중 보낸 가짜 메시지"},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"AAAA"}}]}}
+{"type":"attachment","uuid":"q2","sessionId":"s-claude","attachment":{"type":"queued_command","commandMode":"task-notification","prompt":"<task-notification>가짜 작업 완료 알림</task-notification>"}}
+{"type":"user","uuid":"u4","sessionId":"s-claude","isSidechain":true,"message":{"role":"user","content":"서브에이전트에게 간 가짜 지시"}}
+{"type":"user","uuid":"u5","sessionId":"s-claude","message":{"role":"user","content":"가짜 요청 둘\n  들여쓴 둘째 줄  \n\n빈 줄 뒤 셋째 줄"}}
+{"type":"user","uuid":"u6","sessionId":"s-claude","message":{"role":"user","content":[{"type":"text","text":"[Request interrupted by user]"}]}}
+{"type":"user","uuid":"u7","sessionId":"s-claude","message":{"role":"user","content":[{"type":"text","text":"[Request interrupted by user for tool use]"}]}}
+{"type":"system","subtype":"compact_boundary","uuid":"c1","sessionId":"s-claude"}
+{"type":"user","uuid":"u8","sessionId":"s-claude","isCompactSummary":true,"isVisibleInTranscriptOnly":true,"message":{"role":"user","content":"압축 요약이라는 가짜 글. All user messages: 가짜 요청 하나 (해석 덧붙임)"}}
+{"type":"user","uuid":"u9","sessionId":"s-claude","origin":{"kind":"task-notification"},"message":{"role":"user","content":"<task-notification>\n<status>completed</status>\n</task-notification>"}}
+{"type":"user","uuid":"u10","sessionId":"s-claude","message":{"role":"user","content":"<local-command-stdout>가짜 명령 출력</local-command-stdout>"}}
+{"type":"user","uuid":"u11","sessionId":"s-claude","message":{"role":"user","content":[{"type":"text","text":"진행해"}]}}
+{"type":"user","uuid":"u12","sessionId":"s-claude","message":{"role":"user","content":[{"type":"text","text":"진행해"}]}}
+{"type":"user","uuid":"u13","sessionId":"s-claude","message":{"role":"user","content":[{"type":"text","text":"가짜 그림 설명"},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"AAAA"}}]}}

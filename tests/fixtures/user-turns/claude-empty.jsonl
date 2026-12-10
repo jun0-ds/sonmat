@@ -1,0 +1,4 @@
+{"type":"user","uuid":"e1","sessionId":"s-empty","isMeta":true,"message":{"role":"user","content":"가짜 메타 안내"}}
+{"type":"user","uuid":"e2","sessionId":"s-empty","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":"가짜 도구 결과"}]}}
+{"type":"user","uuid":"e3","sessionId":"s-empty","message":{"role":"user","content":[{"type":"text","text":"[Request interrupted by user]"}]}}
+{"type":"assistant","uuid":"e4","sessionId":"s-empty","message":{"role":"assistant","content":[{"type":"text","text":"가짜 답"}]}}

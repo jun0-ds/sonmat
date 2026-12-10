@@ -71,11 +71,13 @@ witness는 worker가 **아니다**. 띄우는 프롬프트로 규율을 주입�
 ```
 아래 산출물은 다른 작업자가 만든 결과물이다. 완성을 돕지 말고 사용자 의도와 승인 기준선에 대조한다.
 [1. Scope]    — commit | session-forest | principle-coverage
-[2. User turns] — raw, unmodified. Session cascade for forest scope; task cascade for commit.
+[2. User turns] — raw, unmodified: scripts/user-turns.py stdout, `--- user turn N ---` headers kept. Session cascade for forest scope; task cascade for commit.
 [3. Approved baseline] — optional envelope: exact displayed plan/loop definition + raw approval turn
 [4. Artifact]  — git diff + file paths. No summary.
 [5. Principle candidate] — (optional, principle-coverage only) literal phrase anchored to user turns
 ```
+
+**사용자 발화를 가져오는 방법**: 메인 세션은 자기 컨텍스트에서 발화를 모으지 않는다. 컨텍스트가 압축되면 앞쪽 발화가 요약으로 바뀌어, 긴 발화는 잘리고 짧은 지시는 빠지며 어시스턴트의 해석이 덧붙을 수 있다. 대신 플러그인 루트의 `scripts/user-turns.py`를 직접 실행한다(Claude Code 설치본은 `${CLAUDE_CONFIG_DIR:-~/.claude}/plugins/marketplaces/sonmat/scripts/user-turns.py`, Codex는 세션 시작 안내에 나온 플러그인 루트 아래). 이 스크립트는 하네스 transcript에서 현재 세션의 사용자 발화 원문을 차례대로 뽑아 stdout에 내고, 디스크에는 아무것도 쓰지 않는다. stdout을 고치지 않고 `[2. User turns]`에 넣는다. commit 범위에서 현재 작업 구간만 넣을 때도 발화 블록을 `--- user turn N ---` 머리줄째 고르기만 하고 다듬지 않는다. stderr(제외한 주입물 요약, 읽지 못해 건너뛴 손상 줄 번호, Codex 압축 이력에서 가져온 구간은 잘렸을 수 있다는 경고)는 발화가 아니므로 섞지 않고, 경고는 사용자에게 알린다. 스크립트가 0이 아닌 종료코드로 끝나면 메인 기억으로 몰래 대신하지 않는다. 실패 메시지를 사용자에게 알리고, 사용자가 허락할 때만 컨텍스트에서 모은 발화에 "컨텍스트에서 재구성함(원문 보장 없음)" 표시를 달아 넘긴다.
 
 어시스턴트가 쓴 계획 가운데 넣어도 되는 것은 승인 기준선 묶음뿐이다. 승인 발화가 그때 보여 준 바로 그 내용을 가리킨다는 것이 모호하지 않을 때만 넣는다. 승인 기준선 묶음 밖의 자료는 넣지 않는다. 규율 본문(`discipline/core.md`, `discipline/hints.md`)과 별도 입력으로서의 커밋 메시지도 넣지 않는다. 나머지 목록과 이유의 정본은 `agents/sonmat-witness.md` §witness가 보지 않는 것 (What witness does NOT see)이다. 메인 세션은 피드백을 바탕으로 산출물을 고쳐도 된다. 새로 띄운 witness는 이전 피드백을 받지 않고 고친 산출물을 비교한다. 별도 컨텍스트나 대화 이력을 물려받지 않는 분기(no-history fork)를 쓴다고 해서 프롬프트에 직접 넣은 자료가 걸러지지는 않는다. 산출물 안에 들어 있는 주석과 커밋 메시지는 보이지만 인용 근거로 쓸 수 없다(witness.md §보이지만 인용할 수 없는 것 (Seen-but-unusable) 참조).
 
