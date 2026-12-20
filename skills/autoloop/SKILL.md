@@ -202,7 +202,7 @@ L2에서는 4절(규율 주입)의 프롬프트로 sonmat-worker를 하나 띄�
 
 witness는 worker가 **아니다**. 띄우는 프롬프트로 규율을 주입받지 않고(자동으로 실린 기본 규율은 바탕으로 쓴다), 작업을 실행하지 않으며, 상태를 바꾸지 않는다. witness가 하는 일은 메인 세션의 추론과 절차상 격리된 채 비교자로서 검증하는 것 하나뿐이다(`agents/sonmat-witness.md` §격리의 세 층 (Isolation stack)).
 
-띄우는 지점은 둘뿐이다. **[Judge] keep 파이프라인**에서 회차마다 commit-gate 범위로 띄우고(`loop.witness.commit`이 결정한다), **[Repeat/Exit]**에서 루프를 끝낼 때 session-forest 범위로 띄운다(`loop.witness.forest`가 결정한다). Task 도구를 `subagent_type: sonmat-witness`로 호출한다.
+autoloop 안에서 띄우는 지점은 둘뿐이다. **[Judge] keep 파이프라인**에서 회차마다 commit-gate 범위로 띄우고(`loop.witness.commit`이 결정한다), **[Repeat/Exit]**에서 루프를 끝낼 때 session-forest 범위로 띄운다(`loop.witness.forest`가 결정한다). Task 도구를 `subagent_type: sonmat-witness`로 호출한다. autoloop 밖의 결정 지점(커밋 전 확인, 세션 마무리)은 guard·scribe 쪽에 있다(`agents/sonmat-witness.md` §결정 지점).
 
 witness가 받는 것은 사용자 발화 원문, 산출물, 그리고 선택적으로 승인 기준선 묶음 하나다. 사용자 발화 원문은 메인 기억으로 모으지 않고 `scripts/user-turns.py` 출력을 그대로 넣는다. 스크립트가 실패하면 메인 기억으로 몰래 대신하지 않고 사용자에게 알린다. **절대 넣지 않는 것**의 정본 목록은 `agents/sonmat-witness.md` §witness가 보지 않는 것 (What witness does NOT see)에 있다.
 

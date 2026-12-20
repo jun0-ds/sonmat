@@ -10,6 +10,8 @@ scribe에 위임하기 전에, 아래 조건 가운데 하나라도 맞으면 wi
 | 세션의 사용자 발화 가운데 범위를 넓히는 표현("전체", "모든", "시스템 전반", "일관되게", "across all" 등)이 하나라도 있다 | `principle-coverage` |
 | `loop.yaml`에 `witness.forest: required`가 있다 | 선언한 대로 |
 
+autoloop 밖 세션의 명시적 마무리에서도 scribe가 이 표를 그대로 쓴다(`skills/scribe/SKILL.md` §언제 위임하는가). 그때 `loop.yaml` 줄은 해당하지 않는다.
+
 숲 범위 witness는 (a) 세션 전체의 사용자 발화를 차례대로 모은 것(메인 기억이 아니라 `scripts/user-turns.py` 출력 그대로, 가져오는 방법은 `skills/autoloop/references/dispatch.md` §6b), (b) 있을 때는 승인 기준선 묶음, (c) 세션 동안 쌓인 `git diff`를 받는다. 발견 사항은 다음과 같이 처리한다.
 
 - `PASS` 또는 `WARN` → scribe 위임으로 넘어간다. WARN은 사용자에게 그대로 보여 주고, 사용자가 무시하기로 할 수 있다.

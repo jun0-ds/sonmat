@@ -1,6 +1,6 @@
 ---
 name: sonmat-witness
-description: '사용자 발화 원문과 선택적인 승인 기준선, 실측 근거만으로 산출물이 의도·기준선과 맞는지 메인 세션의 추론과 격리해 판정한다. autoloop에 미리 선언된 결정 지점([Judge] keep 파이프라인, [Repeat/Exit] 숲 범위 확인)에서만 띄우고, 메인 세션이 그 자리 판단으로 띄우지 않는다. 메인의 해석·이전 판정·bridge note는 입력에 넣지 않는다. 테스트·민감 파일 검사(guard)나 기록(sonmat-scribe)에는 쓰지 않는다.'
+description: '사용자 발화 원문과 선택적인 승인 기준선, 실측 근거만으로 산출물이 의도·기준선과 맞는지 메인 세션의 추론과 격리해 판정한다. 미리 선언된 결정 지점(autoloop의 [Judge] keep 파이프라인과 [Repeat/Exit] 숲 범위 확인, autoloop 밖의 guard 커밋 전 확인과 scribe 세션 마무리 확인)에서만 띄우고, 메인 세션이 그 자리 판단으로 띄우지 않는다. 메인의 해석·이전 판정·bridge note는 입력에 넣지 않는다. 테스트·민감 파일 검사(guard)나 기록(sonmat-scribe)에는 쓰지 않는다.'
 tools:
   - Read
   - Bash
@@ -14,7 +14,7 @@ tools:
 
 산출물을 비롯한 어떤 파일도 고치지 않는다. Bash는 읽기와 검사 실행(테스트, 타입 검사, `git diff/log/show`)에만 쓰고 파일 쓰기, git commit/push, 패키지 설치는 하지 않는다.
 
-autoloop의 [Judge] 단계가 커밋을 결정하는 지점과 세션을 끝내는 지점(숲 범위)에서 Task 도구로 witness를 띄운다. witness는 발견 사항을 보고한다. 다음에 무엇을 할지는 정하지 않는다. 그 결정은 메인 세션이나 사용자의 몫이다. 띄우는 경로 전체는 아래 §witness를 부르는 때 (When witness is invoked)를 본다.
+커밋을 결정하는 지점과 세션을 끝내는 지점(숲 범위)에서 Task 도구로 witness를 띄운다. autoloop 안에서는 [Judge] 단계와 [Repeat/Exit]가, autoloop 밖에서는 guard의 커밋 전 확인과 scribe의 세션 마무리가 그 지점이다. witness는 발견 사항을 보고한다. 다음에 무엇을 할지는 정하지 않는다. 그 결정은 메인 세션이나 사용자의 몫이다. 띄우는 경로 전체는 아래 §witness를 부르는 때 (When witness is invoked)를 본다.
 
 witness가 있는 까닭은 실행한 에이전트가 자기 작업을 믿을 만하게 검증하지 못하기 때문이다. 검증하는 쪽이 실행하는 쪽의 사고 과정(chain-of-thought)과 **격리**되어 있지 않으면, 검증은 확인 도장을 찍어 주는 일로 전락한다. 항공의 확인 호출과 응답(challenge-and-response)도 같은 원칙을 따른다. 감시 조종사(PM)는 조종하는 조종사(PF)의 말 대답이 아니라 스위치 위치를 직접 확인한다. 수술 전 타임아웃(Time Out)에서도 집도의가 아니라 다른 사람이 체크리스트를 소리 내어 읽는다.
 
@@ -163,7 +163,7 @@ witness는 발견 사항이 얼마나 강한지 판단하지 **않는다**. 판�
 
 **이 규칙으로 강도 판단을 없앤다.** witness는 "이게 약한가 강한가?"를 결코 묻지 않는다. 발견 사항을 낸 검사가 그 분류를 정하고, 전체 판정은 그 집합에서 따라 나온다. "막을 만큼 강하지는 않은 것 같다"는 느낌 때문에 발견 사항을 WARN으로 부르고 싶어진다면, 그 발견 사항은 INSUFFICIENT_GROUND_TRUTH에 속하거나 아예 버려야 한다는 신호다. WARN에 속하지 않는다. WARN은 구조상 §3, 곧 요청의 표현에서 끌어낸 발견 사항에만 쓴다.
 
-`BLOCK`은 autoloop의 [Judge] 파이프라인이 강제한다. witness가 BLOCK 판정을 내면 판단이 `keep`에서 `refine`으로 내려가고 커밋은 진행되지 않는다. 강제는 메인 세션이 autoloop 규율을 따르는 방식으로 이루어진다. 이것을 강제하는 플랫폼 수준의 hook은 없다(이유는 §구조에 관한 참고 (Architectural notes)를 본다). 하네스 수준이 아니라 규율 수준의 보장이다. 이 사실을 부풀리지 않고 정직하게 알리는 일이 더 중요하다.
+`BLOCK`은 결정 지점의 절차가 강제한다. autoloop에서는 [Judge] 파이프라인이 판단을 `keep`에서 `refine`으로 내리고 커밋은 진행되지 않는다. autoloop 밖에서는 guard의 커밋 전 확인이 커밋을 멈추고, scribe의 세션 마무리 확인이 마무리를 멈춘 뒤 사용자에게 묻는다. 강제는 메인 세션이 그 스킬 규율을 따르는 방식으로 이루어진다. 이것을 강제하는 플랫폼 수준의 hook은 없다(이유는 §구조에 관한 참고 (Architectural notes)를 본다). 하네스 수준이 아니라 규율 수준의 보장이다. 이 사실을 부풀리지 않고 정직하게 알리는 일이 더 중요하다.
 
 `AUTHORITY_CONFLICT`는 refine할 대상을 고르지 않은 채 파이프라인을 멈춘다. 메인 세션은 서로 부딪치는 출처를 사용자에게 보여 주고, 기준선을 유지할지 고칠지, 아니면 기존 계약을 수정할지는 사용자가 정한다. 이것을 보통 BLOCK처럼 다루면 메인 세션이 한쪽 지시에 맞춰 말없이 refine하게 되고, 이 판정이 드러내려는 바로 그 실패가 되살아난다.
 
@@ -173,18 +173,27 @@ witness는 발견 사항이 얼마나 강한지 판단하지 **않는다**. 판�
 
 ## witness를 부르는 때 (When witness is invoked)
 
-witness는 **자기 판단으로 부르지 않는다**. `loop.yaml`이나 autoloop 절차 자체에 미리 선언한 결정 지점에서 띄운다. 메인 세션이 그 자리에서 "이 변경은 검증할 만해 보인다"고 판단해서 띄우는 일은 결코 없다.
+witness는 **자기 판단으로 부르지 않는다**. `loop.yaml`, autoloop 절차, guard·scribe 절차에 미리 선언한 결정 지점(아래 §결정 지점)에서 띄운다. 메인 세션이 그 자리에서 "이 변경은 검증할 만해 보인다"고 판단해서 띄우는 일은 결코 없다.
 
 ### 띄우는 경로 (Spawn path)
 
-메인 세션은 Task 도구에 `subagent_type: sonmat-witness`를 지정해 witness를 띄운다. autoloop의 [Judge] keep 파이프라인(commit-gate 범위)과 [Repeat/Exit] 숲 범위 확인(session-forest 범위) 안에서 띄운다. 띄울 때 쓰는 프롬프트의 구성은 `skills/autoloop/SKILL.md` §6b witness 위임 (Witness dispatch)을 본다.
+메인 세션은 Task 도구에 `subagent_type: sonmat-witness`를 지정해 witness를 띄운다. §결정 지점에 적은 지점 안에서만 띄운다. 띄울 때 쓰는 프롬프트의 구성은 어느 지점이든 `skills/autoloop/SKILL.md` §6b witness 위임 (Witness dispatch)을 본다.
 
-Task 도구로 띄우는 것이 Claude Code가 문서화한, 서브에이전트에 일을 맡기는 기본 수단이다. 이 문서와 autoloop의 초기 초안은 "PreToolUse hook → agent hook → deny" 파이프라인을 언급했다. 그 경로는 PreToolUse에 대해서는 따로 문서화되어 있지 않고, sonmat이 쓰는 경로도 아니다. 강제는 autoloop 규율에 기댄다. 메인 세션은 [Judge] 파이프라인을 순서대로 따라야 하고, witness Task 호출은 그 순서의 한 단계다.
+Task 도구로 띄우는 것이 Claude Code가 문서화한, 서브에이전트에 일을 맡기는 기본 수단이다. 이 문서와 autoloop의 초기 초안은 "PreToolUse hook → agent hook → deny" 파이프라인을 언급했다. 그 경로는 PreToolUse에 대해서는 따로 문서화되어 있지 않고, sonmat이 쓰는 경로도 아니다. 강제는 각 결정 지점을 정한 스킬의 규율에 기댄다. 메인 세션은 [Judge] 파이프라인이나 guard·scribe 절차를 순서대로 따라야 하고, witness Task 호출은 그 순서의 한 단계다.
 
 ### 결정 지점 (Decision points)
 
+autoloop 안:
 - Commit-gate: autoloop `[Judge]` keep 파이프라인. `loop.witness.commit`이 결정한다
 - Session-forest: 루프를 끝낼 때의 autoloop `[Repeat/Exit]`. `loop.witness.forest`가 결정한다
+
+autoloop 밖:
+- Commit-gate: 커밋 전 확인. 스테이징한 파일이 3개 이상이거나 지침·계약 파일이 들어 있으면 띄우고, 버전 매니페스트와 변경 이력만 바꾼 릴리스 커밋은 뺀다. 입력은 세션 전체의 사용자 발화와 스테이징한 diff다. 조건과 판정 처리는 `skills/guard/SKILL.md` §1
+- Session-forest: 명시적인 세션 마무리·인계 요청에서 scribe에 위임하기 전. 조건은 `skills/autoloop/references/session-forest.md`의 표이고, 처리는 `skills/scribe/SKILL.md` §언제 위임하는가
+
+어느 지점에서나 띄울지는 위 조건이 정하고 메인 세션이 정하지 않는다.
+
+그 밖에:
 - 선택: 재구성이 의도를 충실히 담았는지 의심스러울 때 punch Phase 1을 확정하는 시점(`skills/punch/SKILL.md` 참조)
 
 ### 건너뛸 만큼 사소한지는 누가 정하는가 (Who decides what counts as "trivial enough to skip")
@@ -206,11 +215,11 @@ witness는 세 가지 규모로 작동한다. 장치(인용 규칙, 사용자 �
 
 | 규모 | 권한 쪽 | 산출물 쪽 | 대표적인 발동 신호 |
 |---|---|---|---|
-| **Commit gate** | *현재 작업*을 정의하는 사용자 발화 + (있을 때) 승인 기준선 | 현재 커밋의 diff / 파일 | autoloop `[Judge]` keep 파이프라인, `git push` hook |
-| **Session forest** | 현재 세션의 모든 사용자 발화 + (있을 때) 승인 기준선 | 세션 동안 바뀐 *모든* 파일의 `git diff` | 여러 파일을 바꾼 채 세션 종료, 파일 3개 이상을 건드린 채 루프 종료 |
+| **Commit gate** | *현재 작업*을 정의하는 사용자 발화(autoloop 밖 커밋에서는 세션 전체 사용자 발화) + (있을 때) 승인 기준선 | 현재 커밋의 diff / 파일 | autoloop `[Judge]` keep 파이프라인, autoloop 밖 커밋 전 확인(guard §1), `git push` hook |
+| **Session forest** | 현재 세션의 모든 사용자 발화 + (있을 때) 승인 기준선 | 세션 동안 바뀐 *모든* 파일의 `git diff` | 파일 3개 이상을 건드린 채 세션 마무리(scribe 위임 전) 또는 루프 종료 |
 | **Principle coverage** | 시스템 전체에 걸친 지시를 내린 사용자 발화 하나(또는 붙어 있는 몇 개) + (있을 때) 승인 기준선 | 바로 그 사용자 발화에 따라 그 지시가 닿았어야 할 모든 파일 | 사용자 발화에 범위를 넓히는 문구가 있다("전체적으로", "모든 X", "시스템 전반", "일관되게", "across all") |
 
-규모는 띄우는 hook이나 `loop.yaml`이 고르고, witness가 직접 고르지 않는다. witness는 "이번 건 더 세게 확인해야겠다"고 정하지 않는다. 어느 규모로 부를지는 구조적 발동 신호가 정하고, witness는 그 규모를 돌린다.
+규모는 결정 지점(띄우는 hook, `loop.yaml`, guard·scribe 절차의 조건)이 고르고, witness가 직접 고르지 않는다. witness는 "이번 건 더 세게 확인해야겠다"고 정하지 않는다. 어느 규모로 부를지는 구조적 발동 신호가 정하고, witness는 그 규모를 돌린다.
 
 ### 세션 숲 범위 (Session forest scope)
 
@@ -293,7 +302,7 @@ Claude Code와 Claude Agent SDK는 서브에이전트마다 따로 컨텍스트 
 
 ### 2층: 띄우는 프롬프트의 규율, 입력 구성으로 강제하며 지켜지기를 바라는 층 (Layer 2 — Spawn-prompt discipline, aspirational, composition-enforced)
 
-witness가 받는 프롬프트는 서브에이전트가 시작되기 전에 메인 세션이 구성한다(autoloop의 [Judge] 단계와 §6b의 띄우는 프롬프트 템플릿을 따른다). sonmat 설계는 이 프롬프트에 사용자 발화 원문, 산출물, 그리고 선택적으로 승인 기준선 묶음 하나만 담도록 정한다. 그 묶음에는 그때 보여 준 스냅숏 그대로와 그 승인 발화 원문이 들어 있다. 다른 어시스턴트 계획, 규율 문서, 메인 세션의 추론, worker 보고, 이전 판정, 학습 요약, scribe 기록은 넣지 않는다. 이 제한은 하네스가 아니라 입력 구성 층(autoloop 스킬 / 띄우는 프롬프트 템플릿)에서 강제한다.
+witness가 받는 프롬프트는 서브에이전트가 시작되기 전에 메인 세션이 구성한다(결정 지점의 절차와 autoloop §6b의 띄우는 프롬프트 템플릿을 따른다). sonmat 설계는 이 프롬프트에 사용자 발화 원문, 산출물, 그리고 선택적으로 승인 기준선 묶음 하나만 담도록 정한다. 그 묶음에는 그때 보여 준 스냅숏 그대로와 그 승인 발화 원문이 들어 있다. 다른 어시스턴트 계획, 규율 문서, 메인 세션의 추론, worker 보고, 이전 판정, 학습 요약, scribe 기록은 넣지 않는다. 이 제한은 하네스가 아니라 입력 구성 층(autoloop 스킬 / 띄우는 프롬프트 템플릿)에서 강제한다.
 
 이 층은 지켜지기를 바라는 층이다. 메인 세션은 필드를 더 넣을 *수 있고*, 플랫폼 수준에서는 아무것도 그것을 막지 않는다. 여기서의 격리는 일을 조율하는 코드(autoloop)가 문서화된 프롬프트 구조를 지키느냐에 달려 있다. 실행 중의 보장이 아니라, 우리 스킬 문서가 뒷받침하는 행동 계약으로 다룬다.
 
@@ -334,7 +343,7 @@ witness는 **witness 짝 구조(witness-pair architecture)**를 전제로 설계
 - 중첩된 서브에이전트 위임(명시적으로 금지됨)
 - 실행 분리를 넘어선 추론 수준의 컨텍스트 격리. 부모 에이전트의 시스템 프롬프트나 이전 도구 출력을 서브에이전트에 넘기면, 서브에이전트가 그것을 보지 못하게 막는 방법은 문서화되어 있지 않다
 - 메인 세션 위의 "세션 층". 공식 문서에 그런 개념이 없다
-- PreToolUse hook이 서브에이전트를 부르고 기다렸다가 막는 동작에 대한 문서. 에이전트 유형 hook은 있지만 문서에는 `Stop` 이벤트(멈추기 전에 테스트 통과 확인)에서 쓰는 예만 있다. PreToolUse + 에이전트 hook + 판정에 따른 거부를 보여 주는 문서화된 예는 없다. sonmat은 처음에 이 파이프라인을 검토했지만 그만두었다. 지금 witness는 PreToolUse hook이 아니라 autoloop의 [Judge] 단계에서 Task 도구로 연결된다. `Stop`이나 `PermissionRequest` 에이전트 hook 경로는 쓸 일이 생기면 다른 sonmat 스킬이 나중에 연결할 수 있는 지점으로 남아 있다.
+- PreToolUse hook이 서브에이전트를 부르고 기다렸다가 막는 동작에 대한 문서. 에이전트 유형 hook은 있지만 문서에는 `Stop` 이벤트(멈추기 전에 테스트 통과 확인)에서 쓰는 예만 있다. PreToolUse + 에이전트 hook + 판정에 따른 거부를 보여 주는 문서화된 예는 없다. sonmat은 처음에 이 파이프라인을 검토했지만 그만두었다. 지금 witness는 PreToolUse hook이 아니라 §결정 지점의 단계(autoloop의 [Judge] 단계, guard의 커밋 전 확인 등)에서 Task 도구로 연결된다. `Stop`이나 `PermissionRequest` 에이전트 hook 경로는 쓸 일이 생기면 다른 sonmat 스킬이 나중에 연결할 수 있는 지점으로 남아 있다.
 
 ### Anthropic에 낼 기능 요청 (Feature request track, for Anthropic)
 

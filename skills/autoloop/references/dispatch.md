@@ -66,12 +66,14 @@ witness는 worker가 **아니다**. 띄우는 프롬프트로 규율을 주입�
 - **[Judge] keep 파이프라인** — 회차마다 commit-gate 범위로 띄운다. `loop.witness.commit`이 결정한다.
 - **[Repeat/Exit]** — 루프를 끝낼 때 session-forest 범위로 띄운다. `loop.witness.forest`가 결정한다.
 
+autoloop 밖의 결정 지점(커밋 전 확인, 세션 마무리)은 guard·scribe 쪽에 있다(`agents/sonmat-witness.md` §결정 지점). 그 지점들도 아래 프롬프트 구성과 사용자 발화 가져오는 방법을 그대로 쓴다.
+
 띄울 때 쓰는 프롬프트의 구성은 worker와 다르다.
 
 ```
 아래 산출물은 다른 작업자가 만든 결과물이다. 완성을 돕지 말고 사용자 의도와 승인 기준선에 대조한다.
 [1. Scope]    — commit | session-forest | principle-coverage
-[2. User turns] — raw, unmodified: scripts/user-turns.py stdout, `--- user turn N ---` headers kept. Session cascade for forest scope; task cascade for commit.
+[2. User turns] — raw, unmodified: scripts/user-turns.py stdout, `--- user turn N ---` headers kept. Session cascade for forest scope and for commits outside autoloop; task cascade for commit inside autoloop.
 [3. Approved baseline] — optional envelope: exact displayed plan/loop definition + raw approval turn
 [4. Artifact]  — git diff + file paths. No summary.
 [5. Principle candidate] — (optional, principle-coverage only) literal phrase anchored to user turns
