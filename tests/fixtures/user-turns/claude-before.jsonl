@@ -1,0 +1,6 @@
+{"type":"user","uuid":"u1","sessionId":"s-b","message":{"role":"user","content":"가짜 요청: 계획을 보여 줘"}}
+{"type":"assistant","uuid":"a1","sessionId":"s-b","message":{"role":"assistant","content":[{"type":"text","text":"가짜 계획 첫 조각"},{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"true"}}]}}
+{"type":"user","uuid":"u2","sessionId":"s-b","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"t1","content":"가짜 도구 결과"}]}}
+{"type":"assistant","uuid":"a2","sessionId":"s-b","isSidechain":true,"message":{"role":"assistant","content":[{"type":"text","text":"서브에이전트의 가짜 말"}]}}
+{"type":"assistant","uuid":"a3","sessionId":"s-b","message":{"role":"assistant","content":[{"type":"text","text":"가짜 계획 둘째 조각\n1. 하나\n2. 둘"}]}}
+{"type":"user","uuid":"u3","sessionId":"s-b","message":{"role":"user","content":"진행승인"}}

@@ -45,7 +45,7 @@ guard는 감지하고 표시한다. scribe는 표시된 것을 기록한다. wit
 
 바뀐 파일이 버전 매니페스트와 변경 이력뿐인 릴리스 커밋은 제외한다. 예: `plugin.json`·`marketplace.json`·`package.json` 같은 버전 매니페스트 파일, `CHANGELOG*`, `VERSIONING.md`. 조건과 제외는 메인 세션이 변경 내용을 해석하지 않고 스테이징한 경로와 개수(`git diff --cached --name-only`)만으로 판정한다. 근거는 witness.md §건너뛸 만큼 사소한지는 누가 정하는가.
 
-witness에는 세션 전체의 사용자 발화(`scripts/user-turns.py` 출력 그대로)와 스테이징한 diff를 넣는다. autoloop의 commit 범위처럼 현재 작업 구간을 골라내지 않는다. 평범한 세션에는 루프 정의가 없어서, 이번 커밋에 해당하는 발화를 메인 세션이 고르면 그 선택이 곧 메인 세션의 해석이 되기 때문이다. 스크립트 위치와 실패 처리, 띄우는 프롬프트 구성, 넣지 않는 것은 `skills/autoloop/references/dispatch.md` §6b를 따른다.
+witness에는 세션 전체의 사용자 발화(`scripts/user-turns.py` 출력 그대로)와 스테이징한 diff를 넣는다. 스크립트가 알려 준 transcript 경로도 함께 넘긴다. "진행승인"처럼 앞의 말에 기대는 발화가 무엇을 승인했는지는 witness가 그 경로에서 직접 꺼내 본다. autoloop의 commit 범위처럼 현재 작업 구간을 골라내지 않는다. 평범한 세션에는 루프 정의가 없어서, 이번 커밋에 해당하는 발화를 메인 세션이 고르면 그 선택이 곧 메인 세션의 해석이 되기 때문이다. 스크립트 위치와 실패 처리, 띄우는 프롬프트 구성, 넣지 않는 것은 `skills/autoloop/references/dispatch.md` §6b를 따른다.
 
 | 판정 | 처리 |
 |---|---|

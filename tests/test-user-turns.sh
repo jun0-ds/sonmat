@@ -102,6 +102,18 @@ expect_fail 'both harness ids set' run CLAUDE_CONFIG_DIR="$TEST_ROOT/claude-conf
 expect_fail 'no session id' run "$SCRIPT"
 expect_fail 'unknown session id' run CLAUDE_CONFIG_DIR="$TEST_ROOT/claude-config" CLAUDE_CODE_SESSION_ID=missing "$SCRIPT"
 
+# --before N: the agent's displayed text between turn N-1 and turn N, verbatim.
+# Tool calls and sidechain text are not part of what the user saw in the main thread.
+run "$SCRIPT" --transcript "$FIXTURES/claude-before.jsonl" --before 2 >"$TEST_ROOT/before.out"
+printf '%s\n' '--- agent before user turn 2 ---' '가짜 계획 첫 조각' '' '가짜 계획 둘째 조각' '1. 하나' '2. 둘' \
+  | diff -u - "$TEST_ROOT/before.out"
+run "$SCRIPT" --transcript "$FIXTURES/codex-before.jsonl" --before 2 >"$TEST_ROOT/before-codex.out"
+printf '%s\n' '--- agent before user turn 2 ---' '가짜 코덱스 계획' | diff -u - "$TEST_ROOT/before-codex.out"
+expect_fail 'before: no agent text' run "$SCRIPT" --transcript "$FIXTURES/claude-before.jsonl" --before 1
+expect_fail 'before: turn out of range' run "$SCRIPT" --transcript "$FIXTURES/claude-before.jsonl" --before 9
+# The plain listing still numbers the same turns.
+run "$SCRIPT" --transcript "$FIXTURES/claude-before.jsonl" 2>/dev/null | grep -qx -- '--- user turn 2 ---'
+
 # Loud failures: missing file, unknown format.
 expect_fail 'missing file' run "$SCRIPT" --transcript "$TEST_ROOT/nope.jsonl"
 printf '{"kind":"unknown"}\n' >"$TEST_ROOT/unknown.jsonl"

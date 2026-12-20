@@ -123,9 +123,21 @@ def render(content, excluded):
     return '\n'.join(parts) if parts else None
 
 
+def agent_text(content):
+    """Text blocks of one agent message: what the user saw, without tool calls."""
+    blocks = [{'type': 'text', 'text': content}] if isinstance(content, str) else content or []
+    return [b.get('text', '') for b in blocks if b.get('type') in ('text', 'output_text') and b.get('text')]
+
+
 def claude_turns(records, excluded):
     turns = []
+    before = []  # agent text shown since the previous user turn
+    shown = []
     for record in records:
+        if record.get('type') == 'assistant':
+            if not record.get('isSidechain'):
+                shown.extend(agent_text((record.get('message') or {}).get('content')))
+            continue
         if record.get('type') == 'user':
             flag = next((f for f in ('isSidechain', 'isMeta', 'isCompactSummary') if record.get(f)), None)
             if flag:
@@ -143,7 +155,9 @@ def claude_turns(records, excluded):
             continue
         if text is not None:
             turns.append(text)
-    return turns, 0
+            before.append(shown)
+            shown = []
+    return turns, before, 0
 
 
 def codex_turns(records, excluded):
@@ -152,28 +166,41 @@ def codex_turns(records, excluded):
     # instead starts with the parent's `compacted` record: its replacement_history is
     # the only copy of the parent's earlier turns, and raw records after it are new.
     turns = []
+    before = []
+    shown = []
     inherited = 0
     raw_seen = False
     for record in records:
         payload = record.get('payload') or {}
         if record.get('type') == 'compacted' and not raw_seen:
             for item in payload.get('replacement_history') or []:
-                if item.get('type') == 'message' and item.get('role') == 'user':
+                if item.get('type') == 'message' and item.get('role') == 'assistant':
+                    shown.extend(agent_text(item.get('content')))
+                elif item.get('type') == 'message' and item.get('role') == 'user':
                     text = render(item.get('content'), excluded)
                     if text is not None:
                         turns.append(text)
+                        before.append(shown)
+                        shown = []
                         inherited += 1
+        elif record.get('type') == 'response_item' and payload.get('type') == 'message' and payload.get('role') == 'assistant':
+            shown.extend(agent_text(payload.get('content')))
         elif record.get('type') == 'response_item' and payload.get('type') == 'message' and payload.get('role') == 'user':
             raw_seen = True
             text = render(payload.get('content'), excluded)
             if text is not None:
                 turns.append(text)
-    return turns, inherited
+                before.append(shown)
+                shown = []
+    return turns, before, inherited
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--transcript', help='transcript file (Claude Code or Codex jsonl); default: current session')
+    parser.add_argument('--before', type=int, metavar='N',
+                        help="print only the agent's displayed text between user turn N-1 and turn N, "
+                             'so witness can read what a short reply such as an approval refers to')
     args = parser.parse_args()
 
     path = args.transcript or find_transcript()
@@ -182,10 +209,24 @@ def main():
     if kind is None:
         fail(f'{path}: no Claude Code or Codex transcript records found')
     excluded = Counter()
-    turns, inherited = (claude_turns if kind == 'claude' else codex_turns)(records, excluded)
+    turns, before, inherited = (claude_turns if kind == 'claude' else codex_turns)(records, excluded)
     if not turns:
         fail(f'{path}: no user turns found ({kind} format)')
 
+    if args.before is not None:
+        if not 1 <= args.before <= len(turns):
+            fail(f'--before {args.before}: the session has user turns 1-{len(turns)}')
+        shown = before[args.before - 1]
+        if not shown:
+            fail(f'--before {args.before}: no agent text before that user turn')
+        if args.before <= inherited:
+            warn('this agent text comes from Codex compaction history; it may have been truncated')
+        print(f'--- agent before user turn {args.before} ---')
+        print('\n\n'.join(shown))
+        return
+
+    # Lets the main session hand witness the same transcript for --before lookups.
+    warn(f'transcript: {path}')
     if excluded:
         summary = ', '.join(f'{name}={count}' for name, count in sorted(excluded.items()))
         warn(f'excluded non-user items: {summary}')
