@@ -14,7 +14,7 @@
 - Changed files: {list}
 - Loop report: {paste if available, or "N/A"}
 - Test results: {pass/fail summary, or "N/A"}
-- Witness verdicts: {list of verdicts from this session's witness decision points ([Judge] pipeline, forest check, pre-commit check outside autoloop, wrap-up check) — e.g. "PASS (iter 1), WARN (iter 2, not-covered-by-tests), PASS (iter 3)". "N/A" if none.}
+- Witness verdicts: {list of verdicts from this session's witness decision points ([Judge] pipeline, forest check, wrap-up check, project-declared points) — e.g. "PASS (iter 1), WARN (iter 2, not-covered-by-tests), PASS (iter 3)". "N/A" if none.}
 - Session handoff: {agreed decisions, corrections, current status, unresolved work with decision owner and resumption conditions, and supporting references; use when there is no code diff}
 
 ### Context hint

@@ -50,11 +50,11 @@ witness의 비교자 규율은 프롬프트 수준에 있고, 실행 중에 강�
 
 ### autoloop [Judge] 파이프라인 준수
 
-메인 세션이 세 관문으로 된 keep 파이프라인(자기 검토 → guard → witness → commit)을 지키는지는 hook이 아니라 규율로 강제된다. 다음을 지켜본다.
+메인 세션이 keep 파이프라인(자기 검토 → guard → commit, `loop.witness.commit`을 켰으면 guard 뒤에 witness)을 지키는지는 hook이 아니라 규율로 강제된다. 다음을 지켜본다.
 
-- 메인 세션이 [Judge] keep 파이프라인에서 실제로 witness를 띄우는가, 아니면 시간에 쫓기면 건너뛰는가?
+- 메인 세션이 루프를 끝낼 때(그리고 `witness.commit`을 켠 루프의 [Judge]에서) 실제로 witness를 띄우는가, 아니면 시간에 쫓기면 건너뛰는가?
 - 메인 세션이 "틀린 것 같아서"라며 witness의 BLOCK 판정을 뒤집는가?
-- `loop.yaml`의 `witness.commit: skip`을 원래 용도(주관적인 분야)에만 쓰는가, 아니면 기본 우회로처럼 슬금슬금 쓰게 되는가?
+- `loop.yaml`의 `witness.forest: skip`을 원래 용도(파일 하나만 다루는 루프)에만 쓰는가, 아니면 기본 우회로처럼 슬금슬금 쓰게 되는가?
 
 고치는 경로: autoloop 메모리나 회고에서 패턴이 드러나야 한다. 우회가 흔해지면 원인은 둘 중 하나다. (a) witness가 거짓 양성을 내서 우회할 핑계를 주거나, (b) 규율의 강제가 너무 약해서 설계에 구조적인 보완책이 필요하다.
 
@@ -75,7 +75,7 @@ witness의 비교자 규율은 프롬프트 수준에 있고, 실행 중에 강�
 
 ## hook 연동 — 실제로는 쓰지 않음
 
-`hooks/hooks.json`에는 지금 SessionStart 명령 hook 하나만 있다. witness 연동은 모두 autoloop 스킬 층에서 이루어진다([Judge]에서 Task 도구로 띄운다). PreToolUse hook 설정은 없다.
+`hooks/hooks.json`에는 지금 SessionStart 명령 hook 하나만 있다. witness 연동은 autoloop·scribe 스킬과 프로젝트 지침이 선언한 지점에서 Task 도구로 이루어진다. PreToolUse hook 설정은 없다.
 
 나중에 autoloop 밖에서 그때그때 도구 호출을 막아야 하는 용도가 생기면(예를 들어 사용자가 도구를 손으로 돌리면서 위험한 커밋에 witness를 붙이고 싶을 때), 가장 깔끔한 길은 위험한 작업 전에 witness를 띄우는 `/commit-verified` 같은 전용 스킬 래퍼다. 이것을 PreToolUse hook에 억지로 넣으려 하지 않는다. 그 경로는 문서화되지 않았고 깨지기 쉽다(v0.9.0 릴리스 노트 참고).
 

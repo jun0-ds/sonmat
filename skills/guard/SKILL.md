@@ -6,7 +6,7 @@ user-invocable: false
 
 # Guard — 메인 세션 검증 검사 (Main-Side Verification Checks)
 
-메인 세션(System 1)에서 자동으로 도는 검증 층이다. guard 자신의 검사에는 에이전트를 새로 띄우지 않는다. 커밋 전 witness 확인(§1)은 정해진 조건에서 witness에 넘기는 단계다.
+메인 세션(System 1)에서 자동으로 도는 검증 층이다. 에이전트를 새로 띄우지 않는다.
 
 guard는 메인 세션이 자기 작업에 대해 믿을 만하게 해낼 수 있는 **검증**을 맡는다. 민감 파일, 테스트 실행, 규율 준수, 작업 중 새 함정 감지가 대상이다. guard는 검증하고 표시할 뿐이다. 감지하고 경고하고 막지만, 발견 사항을 기록하거나 쌓거나 남기지는 **않는다**. 그 일은 작업 뒤 기록을 맡은 scribe의 몫이다. 산출물이 사용자 의도와 맞는지도 확인하지 **않는다**. 산출물을 만든 에이전트가 직접 하면 이 검사는 구조적으로 믿기 어렵기 때문에 [witness](../../agents/sonmat-witness.md)에 맡긴다.
 
@@ -36,26 +36,6 @@ guard는 감지하고 표시한다. scribe는 표시된 것을 기록한다. wit
 ### 민감 파일 차단
 - staging에 `.env`, `credentials.*`, `secrets.*`, `*.pem`, `*.key`가 있으면 즉시 막는다.
 - 그 파일들이 `.gitignore`에 들어 있는지도 함께 확인한다.
-
-### witness 확인 (autoloop 밖 커밋)
-위 확인을 통과한 뒤, 커밋이 아래 조건 가운데 하나에 맞으면 커밋하기 전에 witness를 commit 범위로 띄운다. guard가 직접 비교하지 않고 [witness](../../agents/sonmat-witness.md)에 넘기는 결정 지점이다. autoloop 안의 커밋은 `[Judge]` commit-gate(`loop.witness.commit`)가 이미 맡으므로 이 단계를 겹쳐 돌리지 않는다.
-
-- 스테이징한 파일이 3개 이상이다.
-- 스테이징한 파일에 지침·계약 파일이 하나라도 있다. `AGENTS.md`, `CLAUDE.md`, `settings.json`, `hooks/` 아래 파일, `SKILL.md`, 하네스 에이전트 정의(`agents/*.md`, `codex/agents/*.toml` 같은 것)가 여기에 든다.
-
-바뀐 파일이 버전 매니페스트와 변경 이력뿐인 릴리스 커밋은 제외한다. 예: `plugin.json`·`marketplace.json`·`package.json` 같은 버전 매니페스트 파일, `CHANGELOG*`, `VERSIONING.md`. 조건과 제외는 메인 세션이 변경 내용을 해석하지 않고 스테이징한 경로와 개수(`git diff --cached --name-only`)만으로 판정한다. 근거는 witness.md §건너뛸 만큼 사소한지는 누가 정하는가.
-
-witness에는 세션 전체의 사용자 발화(`scripts/user-turns.py` 출력 그대로)와 스테이징한 diff를 넣는다. 스크립트가 알려 준 transcript 경로도 함께 넘긴다. "진행승인"처럼 앞의 말에 기대는 발화가 무엇을 승인했는지는 witness가 그 경로에서 직접 꺼내 본다. autoloop의 commit 범위처럼 현재 작업 구간을 골라내지 않는다. 평범한 세션에는 루프 정의가 없어서, 이번 커밋에 해당하는 발화를 메인 세션이 고르면 그 선택이 곧 메인 세션의 해석이 되기 때문이다. 스크립트 위치와 실패 처리, 띄우는 프롬프트 구성, 넣지 않는 것은 `skills/autoloop/references/dispatch.md` §6b를 따른다.
-
-| 판정 | 처리 |
-|---|---|
-| `PASS` | 커밋한다. |
-| `WARN` | 인용을 포함해 사용자에게 보여 주고 커밋한다. |
-| `BLOCK` | 커밋하지 않는다. 발견 사항을 사용자에게 보고하고, 고칠지 무시할지는 사용자가 정한다. |
-| `AUTHORITY_CONFLICT` | 커밋하지 않는다. 부딪치는 출처를 보여 주고, 어느 쪽을 고칠지 사용자가 정할 때까지 어느 쪽으로도 고치지 않는다. |
-| `INSUFFICIENT_GROUND_TRUTH` | 의도와의 일치를 검증하지 않은 채 커밋한다는 사실을 사용자에게 알린다. 묻어 두지 않는다. |
-
-메인 세션은 witness 판정을 스스로 뒤집지 않는다. 판정은 이후 scribe 위임 산출물에 함께 넣는다.
 
 ---
 
@@ -103,9 +83,9 @@ guard는 메모리 파일을 직접 쓰지 **않고**, 사용자에게 기록 �
 ## 5. 작동 방식 (Operation Mode)
 
 이 안전장치는 **System 1 수준**에서 작동한다.
-- guard 자신의 검사에는 에이전트를 새로 띄우지 않는다(§1의 witness 확인은 witness에 넘기는 단계다).
+- 에이전트를 새로 띄우지 않는다.
 - 메인 세션에서 즉시 실행한다.
 - 사용자가 명시적으로 끄지 않으면 항상 켜져 있다.
 - 발동하면 감지한 것을 간결하게 말한다.
 
-**절차상 격리된** 검증 층(산출물이 의도와 맞는지 확인, commit-gate BLOCK)은 [witness](../../agents/sonmat-witness.md)를 본다. guard와 witness는 서로를 대신하지 않고, 스위스 치즈 모형의 층처럼 서로의 빈틈을 메운다. guard는 작업 중 실수를 잡고, witness는 메인 세션의 자기 검사로는 구조적으로 잡을 수 없는 의도 이탈을 잡는다.
+**절차상 격리된** 검증 층(산출물이 의도와 맞는지 확인)은 [witness](../../agents/sonmat-witness.md)를 본다. guard와 witness는 서로를 대신하지 않고, 스위스 치즈 모형의 층처럼 서로의 빈틈을 메운다. guard는 작업 중 실수를 잡고, witness는 메인 세션의 자기 검사로는 구조적으로 잡을 수 없는 의도 이탈을 잡는다.

@@ -13,7 +13,7 @@ user-invocable: true
 - **witness 판정은 메인이 뒤집지 않는다.** "메인 세션이 스스로 판단해서 witness 판정을 뒤집는 일은 없다. witness가 틀렸다고 보면 사용자에게 에스컬레이션하고, 결코 자동으로 우회하지 않는다."(§6b)
 - **witness 띄우는 프롬프트에 다른 자료를 넣지 않는다.** "witness의 입력은 사용자 발화 원문, 산출물, 그리고 선택적으로 §6b에서 정의한 승인 기준선 묶음 그대로뿐이다. 그 밖에는 아무것도 넣지 않는다."(§4)
 - **witness에 넣는 사용자 발화는 transcript에서 뽑는다.** "사용자 발화 원문은 메인 기억으로 모으지 않고 `scripts/user-turns.py` 출력을 그대로 넣는다. 스크립트가 실패하면 메인 기억으로 몰래 대신하지 않고 사용자에게 알린다."(§6b)
-- **커밋마다 witness를 띄울지는 `loop.yaml`의 구조적 결정이다.** "커밋마다 witness를 띄울지는 `loop.yaml`에 정한 구조적 결정이다(`witness.commit: required | optional | skip`). 메인 세션이 실행 중에 판단할 일이 결코 아니다."(§2 [Judge])
+- **커밋마다 witness를 띄울지는 `loop.yaml`의 구조적 결정이다.** "커밋마다 witness를 띄울지는 `loop.yaml`에 정한 구조적 결정이다(`witness.commit: required | optional | skip`, 기본값 `skip`). 메인 세션이 실행 중에 켜거나 끌 일이 결코 아니다."(`references/judge-pipeline.md`)
 - **자기 검토만을 관문으로 삼지 않는다.** "루프가 자기 검토 *하나만* 관문으로 삼는다면 설계가 망가진 것이다."(§2 [Judge])
 - **승인된 정의의 계약 필드를 바꾸려면 재승인을 받는다.** "새 근거 때문에 승인된 목표, `loop.modify`, `loop.constraints`, `loop.judge`가 바뀌거나 기준선이 명시적으로 없앤 동작을 되살려야 한다면, 현재 기준선과 수정안을 보여 주고 다시 승인받은 뒤에 수정안을 실행한다."(§1)
 
@@ -101,11 +101,11 @@ L0 안내 뒤에 사용자가 아무 말이 없으면 원래 요청 범위 안�
 
 | 판단 | 조건 | Git 동작 |
 |----------|-----------|------------|
-| **keep** | `loop.judge.keep` 충족 | 자기 검토 → guard(운영 검사) → witness(의도·기준선 일치) → 커밋 |
+| **keep** | `loop.judge.keep` 충족 | 자기 검토 → guard(운영 검사) → `witness.commit`을 켰을 때만 witness(의도·기준선 일치) → 커밋 |
 | **discard** | `loop.judge.discard` 충족 | `git restore`(되돌림) |
 | **refine** | 일부만 나아짐 | 잘된 부분은 두고 잘못된 부분을 고쳐 다시 실행 |
 
-keep 파이프라인은 자기 검토, guard, witness 세 관문을 값싼 것부터 차례로 거친다. 어느 관문이든 판단을 낮출 수 있고, 막는 판정이 나오면 keep이 아니라 refine이 된다. 관문마다 실제로 무엇을 보장하는지, witness 신뢰도를 어떻게 다뤄야 하는지는 `references/judge-pipeline.md`를 읽는다. keep을 판정할 때 읽는다.
+keep 파이프라인은 자기 검토와 guard를 차례로 거치고, `loop.witness.commit`을 켰으면 witness까지 거친다. 의도와의 일치는 기본으로 루프를 끝낼 때 숲 범위에서 확인한다. 어느 관문이든 판단을 낮출 수 있고, 막는 판정이 나오면 keep이 아니라 refine이 된다. 관문마다 실제로 무엇을 보장하는지, witness 신뢰도를 어떻게 다뤄야 하는지는 `references/judge-pipeline.md`를 읽는다. keep을 판정할 때 읽는다.
 
 witness의 `AUTHORITY_CONFLICT`는 refine할 대상을 고르는 신호가 아니다. 판단을 멈추고 어느 쪽 지시를 고칠지 사용자에게 묻는다.
 
@@ -148,7 +148,7 @@ scribe에 위임하기 전에, 세션에서 서로 다른 파일을 3개 이상 
 
 ## 3. 루프 정의 템플릿 (Loop Definition Templates)
 
-개발 루프와 글쓰기 루프의 YAML 예시, 그리고 `witness` 필드 참조 표가 있다. witness 범위를 생략하면 `commit: required`와 `forest: required`가 기본값이다. `witness.commit: skip`은 그때그때 정하지 말고 `loop.yaml`에 미리 선언해야 한다.
+개발 루프와 글쓰기 루프의 YAML 예시, 그리고 `witness` 필드 참조 표가 있다. witness 범위를 생략하면 `commit: skip`과 `forest: required`가 기본값이다. 커밋마다 witness를 돌리려면 `loop.yaml`에 미리 선언한다.
 
 템플릿을 복사하거나 `witness` 필드 값을 정할 때 `references/loop-templates.md`를 읽는다.
 
@@ -202,7 +202,7 @@ L2에서는 4절(규율 주입)의 프롬프트로 sonmat-worker를 하나 띄�
 
 witness는 worker가 **아니다**. 띄우는 프롬프트로 규율을 주입받지 않고(자동으로 실린 기본 규율은 바탕으로 쓴다), 작업을 실행하지 않으며, 상태를 바꾸지 않는다. witness가 하는 일은 메인 세션의 추론과 절차상 격리된 채 비교자로서 검증하는 것 하나뿐이다(`agents/sonmat-witness.md` §격리의 세 층 (Isolation stack)).
 
-autoloop 안에서 띄우는 지점은 둘뿐이다. **[Judge] keep 파이프라인**에서 회차마다 commit-gate 범위로 띄우고(`loop.witness.commit`이 결정한다), **[Repeat/Exit]**에서 루프를 끝낼 때 session-forest 범위로 띄운다(`loop.witness.forest`가 결정한다). Task 도구를 `subagent_type: sonmat-witness`로 호출한다. autoloop 밖의 결정 지점(커밋 전 확인, 세션 마무리)은 guard·scribe 쪽에 있다(`agents/sonmat-witness.md` §결정 지점).
+autoloop 안에서 띄우는 지점은 둘뿐이다. `loop.witness.commit`을 켰을 때 **[Judge] keep 파이프라인**에서 회차마다 commit-gate 범위로 띄우고, **[Repeat/Exit]**에서 루프를 끝낼 때 session-forest 범위로 띄운다(`loop.witness.forest`가 결정한다). Task 도구를 `subagent_type: sonmat-witness`로 호출한다. autoloop 밖의 결정 지점(세션 마무리, 프로젝트 지침이 선언한 지점)은 scribe와 프로젝트 지침 쪽에 있다(`agents/sonmat-witness.md` §결정 지점).
 
 witness가 받는 것은 사용자 발화 원문, 산출물, 그리고 선택적으로 승인 기준선 묶음 하나다. 사용자 발화 원문은 메인 기억으로 모으지 않고 `scripts/user-turns.py` 출력을 그대로 넣는다. 스크립트가 실패하면 메인 기억으로 몰래 대신하지 않고 사용자에게 알린다. **절대 넣지 않는 것**의 정본 목록은 `agents/sonmat-witness.md` §witness가 보지 않는 것 (What witness does NOT see)에 있다.
 
