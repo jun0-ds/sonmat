@@ -147,6 +147,11 @@ def claude_turns(records, excluded):
         elif record.get('type') == 'attachment' and (record.get('attachment') or {}).get('type') == 'queued_command':
             # Messages sent while the agent was working. Checked: not re-recorded as user records.
             attachment = record['attachment']
+            if attachment.get('isMeta'):
+                # Reports from subagents and other sessions arrive as queued prompts too.
+                # Their isMeta flag sits on the attachment, not on the record.
+                excluded['isMeta'] += 1
+                continue
             if attachment.get('commandMode') != 'prompt':
                 excluded[str(attachment.get('commandMode'))] += 1
                 continue

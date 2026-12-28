@@ -42,6 +42,8 @@ printf '%s\n' \
   | diff -u - "$TEST_ROOT/claude.out"
 grep -q 'chat-history-summary=1' "$TEST_ROOT/claude.err"
 grep -q 'interrupt=2' "$TEST_ROOT/claude.err"
+# One isMeta record plus one subagent report delivered as a queued prompt.
+grep -q 'isMeta=2' "$TEST_ROOT/claude.err"
 grep -q 'task-notification=2' "$TEST_ROOT/claude.err"
 grep -q 'local-command-stdout=1' "$TEST_ROOT/claude.err"
 if grep -q '가짜' "$TEST_ROOT/claude.err"; then

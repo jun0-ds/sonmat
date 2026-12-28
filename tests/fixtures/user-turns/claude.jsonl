@@ -5,6 +5,7 @@
 {"type":"user","uuid":"u3","sessionId":"s-claude","isMeta":true,"message":{"role":"user","content":[{"type":"text","text":"[Image: source: /tmp/fake.png]"}]}}
 {"type":"attachment","uuid":"q1","sessionId":"s-claude","attachment":{"type":"queued_command","commandMode":"prompt","prompt":[{"type":"text","text":"작업 도중 보낸 가짜 메시지"},{"type":"image","source":{"type":"base64","media_type":"image/png","data":"AAAA"}}]}}
 {"type":"attachment","uuid":"q2","sessionId":"s-claude","attachment":{"type":"queued_command","commandMode":"task-notification","prompt":"<task-notification>가짜 작업 완료 알림</task-notification>"}}
+{"type":"attachment","uuid":"q3","sessionId":"s-claude","attachment":{"type":"queued_command","commandMode":"prompt","isMeta":true,"origin":{"kind":"peer","from":"agent-fake"},"prompt":"<agent-message from=\"agent-fake\">\n서브에이전트의 가짜 보고\n</agent-message>"}}
 {"type":"user","uuid":"u4","sessionId":"s-claude","isSidechain":true,"message":{"role":"user","content":"서브에이전트에게 간 가짜 지시"}}
 {"type":"user","uuid":"u5","sessionId":"s-claude","message":{"role":"user","content":"가짜 요청 둘\n  들여쓴 둘째 줄  \n\n빈 줄 뒤 셋째 줄"}}
 {"type":"user","uuid":"u6","sessionId":"s-claude","message":{"role":"user","content":[{"type":"text","text":"[Request interrupted by user]"}]}}
